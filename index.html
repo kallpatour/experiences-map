@@ -122,8 +122,8 @@ aside p.lead{margin:0 0 20px;color:var(--muted);line-height:1.5;max-width:52ch}
 <div class="app">
   <header>
     <div class="brand">
-      <img class="logo-light" src="img/logo-color.png" alt="Kallpa Tour Operator">
-      <img class="logo-dark" src="img/logo-neg.png" alt="Kallpa Tour Operator">
+      <img class="logo-light" src="logo-color.png" alt="Kallpa Tour Operator">
+      <img class="logo-dark" src="logo-neg.png" alt="Kallpa Tour Operator">
       <h1>Experiences Map<span>Argentina, end to end</span></h1>
     </div>
     <div class="filters" role="group" aria-label="Filter by product line">
@@ -364,14 +364,14 @@ function viewDest(){
   return `<button class="back" type="button" data-act="home">← All destinations</button>
   <div class="eyebrow">${esc(DEST[d].region)}</div><h2>${esc(DEST[d].name)}</h2>
   <p class="lead">${l.length} experience${l.length>1?'s':''} ready to add to your programmes.</p>
-  <div class="list">${l.map(e=>`<button class="row" type="button" data-exp="${e.id}"><img src="img/${e.id}.jpg" alt=""><span><b>${esc(e.title)}</b><small>${esc(e.tag)}</small><span class="tags"><span><span class="dot d-${e.line}"></span>${LINES[e.line]}</span></span></span></button>`).join('')}</div>`;
+  <div class="list">${l.map(e=>`<button class="row" type="button" data-exp="${e.id}"><img src="${e.id}.jpg" alt=""><span><b>${esc(e.title)}</b><small>${esc(e.tag)}</small><span class="tags"><span><span class="dot d-${e.line}"></span>${LINES[e.line]}</span></span></span></button>`).join('')}</div>`;
 }
 function viewExp(){
   const e=EXP.find(x=>x.id===state.exp), cd=curDest(e), l=byDest(cd), i=l.indexOf(e);
   return `<button class="back" type="button" data-act="dest">← ${esc(DEST[cd].name)}</button>
   <span class="linechip"><span class="dot d-${e.line}"></span>${LINES[e.line]}</span>
   <h2>${esc(e.title)}</h2><p class="lead">${esc(e.tag)}</p>
-  <img class="hero" src="img/${e.id}.jpg" alt="${esc(e.title)}" data-open="1">
+  <img class="hero" src="${e.id}.jpg" alt="${esc(e.title)}" data-open="1">
   <dl class="facts">${e.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <ul class="points">${e.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
   <div class="actions">
@@ -409,13 +409,13 @@ document.getElementById('fsBtn').addEventListener('click',async()=>{
 try{const s=localStorage.getItem('kxm-line'); if(s&&(s==='all'||LINES[s])){state.line=s;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.line===s)));}}catch(e){}
 const V={el:document.getElementById('viewer'),img:document.getElementById('vImg'),id:null,i:0,last:null};
 function showPage(){const e=EXP.find(x=>x.id===V.id),pg=PAGES[V.id];
-  V.img.src='flyers/'+pg[V.i]+'.jpg'; V.img.alt=e.title+', flyer page '+(V.i+1);
+  V.img.src=pg[V.i]+'.jpg'; V.img.alt=e.title+', flyer page '+(V.i+1);
   document.getElementById('vTitle').textContent=e.title;
   document.getElementById('vCount').textContent=pg.length>1?`PAGE ${V.i+1} / ${pg.length}`:'';
   document.getElementById('vPrev').hidden=document.getElementById('vNext').hidden=pg.length<2;
   document.getElementById('vPrev').disabled=V.i===0; document.getElementById('vNext').disabled=V.i===pg.length-1;
   document.getElementById('vStage').scrollTop=0;
-  const nx=pg[V.i+1]; if(nx){const im=new Image();im.src='flyers/'+nx+'.jpg';}}
+  const nx=pg[V.i+1]; if(nx){const im=new Image();im.src=nx+'.jpg';}}
 function openViewer(id){if(!PAGES[id])return;V.id=id;V.i=0;V.last=document.activeElement;V.el.classList.remove('zoom');V.el.hidden=false;showPage();document.getElementById('vClose').focus();}
 function closeViewer(){V.el.hidden=true;V.img.removeAttribute('src');if(V.last&&V.last.focus)V.last.focus();}
 function stepPage(d){const n=V.i+d;if(n>=0&&n<PAGES[V.id].length){V.i=n;showPage();}}
