@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kallpa Experiences Map</title>
+</head>
+<body>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: one-screen presenter app. Brand header, map of Argentina left, experience panel right; stacks on phones. */
+:root{
+  --bg:#F5F5F2; --surface:#FFFFFF; --ink:#383A35; --muted:#5B5E57; --line:#DCDDD7;
+  --accent:#F05423; --us:#D9C700; --lal:#0082CA; --itw:#7DB300; --pa:#E04A1A; --ce:#001689; --itx:#3F6300; --food:#A3121B;
+  --rg-norte:#F3E1D5; --rg-litoral:#D9E8F2; --rg-cuyo:#ECE3D5; --rg-centro:#EEEFEA; --rg-bsas:#E0E1DB; --rg-patagonia:#E1E6EA;
+  --font:'Raleway','Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1D1F1B; --surface:#272924; --ink:#ECEDE8; --muted:#B3B6AE; --line:#3A3D36;
+  --us:#EEDC00; --lal:#3AA6E6; --itw:#95D600; --pa:#F47A50; --ce:#8C9CF0; --itx:#D2F07A; --food:#FF8A8F;
+  --rg-norte:#3E3430; --rg-litoral:#2C3943; --rg-cuyo:#3A352E; --rg-centro:#33352F; --rg-bsas:#30322D; --rg-patagonia:#2E3439; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1D1F1B; --surface:#272924; --ink:#ECEDE8; --muted:#B3B6AE; --line:#3A3D36;
+  --us:#EEDC00; --lal:#3AA6E6; --itw:#95D600; --pa:#F47A50; --ce:#8C9CF0; --itx:#D2F07A; --food:#FF8A8F;
+  --rg-norte:#3E3430; --rg-litoral:#2C3943; --rg-cuyo:#3A352E; --rg-centro:#33352F; --rg-bsas:#30322D; --rg-patagonia:#2E3439; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand img{height:38px;width:auto;display:block}
+.logo-dark{display:none!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-light{display:none!important}:root:not([data-theme="light"]) .logo-dark{display:block!important}}
+:root[data-theme="dark"] .logo-light{display:none!important}:root[data-theme="dark"] .logo-dark{display:block!important}
+.brand h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.2px;line-height:1.1;text-wrap:balance}
+.brand h1 span{display:block;font-size:11px;font-weight:700;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.d-us{background:var(--us)}.d-lal{background:var(--lal)}.d-itw{background:var(--itw)}.d-pa{background:var(--pa)}.d-ce{background:var(--ce)}.d-itx{background:var(--itx)}.d-food{background:var(--food)}
+.fs{min-height:40px;padding:0 14px;border:1.5px solid var(--line);background:transparent;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.mapwrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.mapwrap svg{width:100%;height:100%;max-height:calc(100vh - 110px)}
+.rg{stroke:var(--bg);stroke-width:1.6;stroke-linejoin:round}
+.rg-norte{fill:var(--rg-norte)}.rg-litoral{fill:var(--rg-litoral)}.rg-cuyo{fill:var(--rg-cuyo)}.rg-centro{fill:var(--rg-centro)}.rg-bsas{fill:var(--rg-bsas)}.rg-patagonia{fill:var(--rg-patagonia)}
+.rlab{font-family:var(--font);font-size:11px;font-weight:800;letter-spacing:2px;fill:var(--muted);text-anchor:middle;pointer-events:none}
+.pin{cursor:pointer}
+.pin .halo{fill:transparent;stroke:transparent;stroke-width:3}
+.pin.on .halo{stroke:var(--accent)}
+.pin .core{fill:var(--ink)}
+.pin text.n{font-family:var(--font);font-size:13px;font-weight:900;fill:var(--surface);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin text.l{font-family:var(--font);font-size:15px;font-weight:800;fill:var(--ink);dominant-baseline:central}
+.pin:hover .core,.pin:focus-visible .core{fill:var(--accent)}
+.pin:focus{outline:none}
+.pin:focus-visible .halo{stroke:var(--accent)}
+.legend{position:absolute;left:16px;bottom:14px;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:8px}
+aside{min-height:0;overflow:auto;background:var(--surface);border-left:1px solid var(--line);padding-block:24px;padding-left:28px;padding-right:max(28px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+aside h2{margin:6px 0 8px;font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.4px;text-wrap:balance}
+aside p.lead{margin:0 0 20px;color:var(--muted);line-height:1.5;max-width:52ch}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:none;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
+.back:hover{color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;padding:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer}
+.row:hover{border-color:var(--ink)}
+.row img{width:96px;height:72px;object-fit:cover;border-radius:6px;display:block}
+.row b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.row small{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.tags span{display:inline-flex;align-items:center;gap:6px}
+.dest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer}
+.dest:hover{border-color:var(--ink)}
+.dest b{font-size:17px;font-weight:800}
+.dest .cnt{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.hero{width:100%;aspect-ratio:2.2/1;max-width:min(100%,620px);object-fit:cover;border-radius:10px;display:block;margin:6px 0 18px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;padding:14px 0;border-block:1.5px solid var(--line)}
+.facts div{min-width:0}
+.facts dt{font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.35}
+.points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.points li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;line-height:1.45}
+.points li::before{content:"";width:14px;height:3px;background:var(--accent);margin-top:.7em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--surface);font-weight:800;font-size:14px;text-decoration:none}
+.cta:hover{background:var(--accent);color:#FFFFFF}
+.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:800;font-size:14px;cursor:pointer}
+.ghost:disabled{opacity:.4;cursor:default}
+.linechip{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(20,21,19,.92);display:flex;flex-direction:column;color:#FFFFFF}
+.viewer[hidden]{display:none!important}
+.vbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.vbar b{font-size:16px;font-weight:800;min-width:0;flex:1 1 200px}
+.vbar span{font-size:13px;font-weight:700;letter-spacing:1px;color:#D9DBD5;font-variant-numeric:tabular-nums}
+.vbtn{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#FFFFFF;font-weight:800;font-size:14px;cursor:pointer}
+.vbtn:hover:not(:disabled){background:#F05423;border-color:#F05423}
+.vbtn:disabled{opacity:.35;cursor:default}
+.vstage{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 16px 16px}
+.vstage img{display:block;max-height:100%;max-width:100%;width:auto;height:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:zoom-in;background:#FFFFFF}
+.viewer.zoom .vstage img{max-height:none;width:min(1200px,100%);cursor:zoom-out}
+.hero{cursor:zoom-in}
+@media (max-width:820px){
+  html,body{height:auto}
+  .app{height:auto}
+  main{grid-template-columns:1fr}
+  .mapwrap{height:68vh;min-height:420px}
+  .mapwrap svg{max-height:none}
+  aside{border-left:0;border-top:1px solid var(--line);overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .filters{margin-left:0}
+  .facts{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:no-preference){.pin .core{transition:fill .15s}.row,.dest{transition:border-color .15s}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <img class="logo-light" src="img/logo-color.png" alt="Kallpa Tour Operator">
+      <img class="logo-dark" src="img/logo-neg.png" alt="Kallpa Tour Operator">
+      <h1>Experiences Map<span>Argentina, end to end</span></h1>
+    </div>
+    <div class="filters" role="group" aria-label="Filter by product line">
+      <button class="chip" type="button" data-line="all" aria-pressed="true">All lines</button>
+      <button class="chip" type="button" data-line="us" aria-pressed="false"><span class="dot d-us"></span>Unique Stays</button>
+      <button class="chip" type="button" data-line="lal" aria-pressed="false"><span class="dot d-lal"></span>Like a Local</button>
+      <button class="chip" type="button" data-line="itw" aria-pressed="false"><span class="dot d-itw"></span>Into the Wild</button>
+      <button class="chip" type="button" data-line="itx" aria-pressed="false"><span class="dot d-itx"></span>Into the Wild Expeditions</button>
+      <button class="chip" type="button" data-line="pa" aria-pressed="false"><span class="dot d-pa"></span>Pasiones Argentinas</button>
+      <button class="chip" type="button" data-line="ce" aria-pressed="false"><span class="dot d-ce"></span>Cultural Experiences</button>
+      <button class="chip" type="button" data-line="food" aria-pressed="false"><span class="dot d-food"></span>Food Tours</button>
+    </div>
+    <button class="fs" type="button" id="fsBtn">Full screen</button>
+  </header>
+  <main>
+    <div class="mapwrap">
+      <svg id="map" viewBox="-170 -20 700 800" role="group" aria-label="Map of Argentina with Kallpa experience destinations">
+        <g aria-hidden="true"><path class="rg rg-norte" d="M80.1 138.2L81.1 136.4L80.8 135.2L82.2 131.1L83.7 129.6L85.8 123.3L87.5 123.0L89.9 124.3L91.1 122.3L94.5 121.6L95.0 118.9L90.2 110.4L89.7 108.2L90.1 104.8L93.1 101.1L91.5 92.3L89.5 85.9L91.2 79.3L93.8 77.9L91.9 73.0L90.5 72.1L90.0 70.7L91.4 66.3L92.3 66.6L93.3 63.7L94.6 63.7L96.0 61.1L111.9 53.0L118.1 29.6L114.9 25.5L117.9 21.4L117.8 18.8L122.2 16.6L123.1 11.9L130.8 8.6L132.0 2.1L134.6 3.0L135.4 5.0L137.5 5.6L140.8 9.4L153.8 9.0L161.4 11.5L162.4 13.1L161.9 14.6L162.6 16.5L164.5 19.2L164.0 21.4L165.8 23.9L166.3 26.6L167.6 19.1L169.3 16.8L173.3 6.9L175.5 6.9L176.8 8.0L178.6 6.8L193.6 6.9L193.9 9.8L196.8 12.5L196.8 13.8L201.9 17.6L202.0 61.5L183.0 90.0L212.4 90.1L213.0 92.0L213.2 143.4L206.4 192.4L203.7 184.4L202.8 183.8L183.2 183.7L183.0 182.7L181.9 182.4L181.8 181.0L175.6 180.9L171.6 178.5L171.3 176.9L167.6 175.8L155.1 179.3L155.2 186.1L151.7 190.3L147.0 192.1L141.1 177.5L140.0 171.8L134.1 165.4L129.8 162.8L130.2 160.1L127.9 157.7L127.4 154.7L125.8 152.5L118.8 149.4L115.0 151.5L105.7 151.1L103.6 152.1L101.9 149.0L101.6 146.2L98.8 146.9L92.5 143.3L92.5 137.5L85.2 138.7L80.1 138.2Z"/><path class="rg rg-litoral" d="M182.9 90.1L202.0 61.5L201.9 17.6L202.5 17.7L208.1 29.5L212.1 33.3L212.8 35.1L216.7 37.4L217.0 38.9L220.6 40.5L224.0 43.4L223.8 44.8L225.8 47.9L228.8 49.4L232.5 49.9L233.5 51.1L237.8 52.7L243.3 52.5L253.4 60.4L255.7 63.4L265.2 70.0L271.2 71.7L273.7 74.9L275.7 73.8L280.0 76.8L282.0 77.0L284.1 79.2L287.6 85.2L287.3 87.9L283.8 91.0L284.4 91.5L282.9 92.8L283.3 94.0L282.0 95.0L282.4 95.8L281.4 97.1L282.2 97.4L282.0 98.1L278.2 100.7L277.5 102.4L277.0 102.0L277.8 103.3L276.7 104.0L275.9 107.4L276.5 112.7L275.5 112.6L275.3 115.1L274.5 116.3L273.6 116.3L274.1 117.7L271.2 119.2L270.5 122.0L269.9 121.5L269.6 123.2L268.0 124.1L268.9 127.7L270.6 126.9L279.3 126.5L288.4 130.0L291.6 129.9L294.4 131.7L299.4 130.1L301.8 132.1L305.8 131.0L308.4 134.0L310.3 131.5L310.6 129.5L313.3 127.4L317.5 128.2L318.2 129.7L320.0 130.7L322.9 128.1L323.3 126.2L322.8 124.4L323.9 122.9L325.2 122.8L326.1 120.1L328.5 119.1L331.0 119.5L331.3 117.5L334.0 115.8L334.9 113.2L337.2 112.5L337.3 109.9L338.9 107.6L340.0 102.3L339.6 97.4L340.6 96.6L340.9 93.5L339.9 90.1L341.0 89.8L340.7 88.2L343.0 89.3L343.4 90.8L344.4 88.3L346.1 87.7L346.9 88.7L348.0 88.3L347.6 87.2L349.4 86.3L349.7 88.7L350.0 87.6L351.5 88.2L352.0 89.9L353.3 89.6L354.3 93.1L354.4 97.0L357.4 102.8L356.4 106.4L356.1 113.2L355.5 114.1L356.6 118.4L354.5 124.2L353.6 123.3L353.1 124.4L352.1 124.1L352.1 125.0L351.3 124.9L349.8 127.1L348.3 126.2L346.3 130.3L345.2 129.6L344.8 130.9L344.5 130.0L343.5 129.9L343.4 131.0L341.7 131.7L340.9 130.9L339.1 133.1L337.6 133.4L337.0 132.6L336.3 134.5L335.3 134.8L335.1 137.4L333.8 138.5L332.1 138.3L333.0 140.0L331.7 139.8L331.4 140.6L330.3 140.0L328.8 141.5L327.9 141.4L325.6 145.1L324.4 145.1L323.6 146.7L322.7 146.0L319.7 148.6L321.6 150.8L321.1 152.5L318.4 151.2L317.3 151.9L317.3 153.9L315.4 154.7L314.8 157.2L312.3 160.3L310.4 161.1L310.2 163.4L308.6 165.0L307.9 167.7L304.5 169.8L303.2 173.6L296.0 183.2L292.4 184.7L291.8 188.4L288.6 192.1L286.3 193.1L285.9 196.3L281.9 200.6L281.8 202.3L283.0 205.1L283.4 208.6L283.2 209.5L281.4 210.0L282.3 213.0L281.4 217.1L278.4 222.4L280.1 225.2L278.8 229.8L276.1 231.9L277.1 234.8L276.4 237.9L278.0 240.8L275.8 245.5L276.5 253.2L277.2 254.9L277.1 258.3L276.1 259.2L272.1 259.2L272.3 263.9L271.0 265.5L270.2 268.4L269.9 273.2L271.5 276.7L271.7 280.0L268.3 281.0L261.2 276.0L257.6 275.3L257.0 273.5L254.7 274.0L252.5 272.0L250.3 272.4L238.7 263.0L238.9 264.1L237.8 265.0L235.3 271.3L233.7 271.7L231.8 270.3L227.5 270.0L226.6 272.5L213.2 288.5L192.7 288.6L209.4 259.7L211.9 257.8L212.8 253.2L211.1 249.9L209.9 249.4L210.4 247.7L209.5 244.8L207.7 243.2L206.6 239.9L204.1 237.5L204.7 233.5L203.7 228.2L205.8 225.5L210.6 205.5L205.6 198.3L213.2 143.4L213.0 92.0L212.4 90.1L182.9 90.1Z"/><path class="rg rg-cuyo" d="M53.9 224.1L54.9 215.5L56.2 213.7L57.2 215.0L58.5 212.6L59.8 212.4L58.5 210.2L60.7 200.6L62.0 198.9L61.4 197.2L64.0 197.9L65.2 197.4L67.5 192.6L66.7 191.1L64.9 190.5L65.8 188.3L66.1 184.4L63.8 172.9L66.1 169.4L68.1 168.3L68.1 164.7L69.3 161.4L69.0 158.7L70.3 156.4L70.8 152.4L73.3 149.4L73.7 147.9L75.0 148.2L77.0 143.3L79.1 142.2L80.1 138.2L85.2 138.7L92.5 137.5L92.5 143.3L98.8 146.9L101.6 146.2L101.9 149.0L103.6 152.0L105.7 151.1L115.0 151.5L118.8 149.4L125.8 152.5L127.4 154.7L127.9 157.7L130.2 160.1L129.8 162.8L134.1 165.4L140.0 171.8L141.1 177.5L147.0 192.1L140.4 213.8L140.6 231.7L142.7 231.9L148.6 235.8L149.8 237.2L150.8 241.8L155.7 241.4L156.3 248.5L153.9 255.9L153.6 259.7L151.8 261.8L152.6 279.0L152.6 325.4L95.6 325.5L95.2 328.3L95.8 331.7L95.9 360.8L92.7 360.4L91.3 358.3L88.3 357.8L86.8 356.6L82.7 356.4L81.4 353.5L79.7 352.3L77.1 351.6L73.0 352.1L69.2 350.1L67.9 348.1L68.3 345.0L66.2 343.5L63.3 339.3L61.6 338.6L59.9 333.9L58.0 333.4L58.1 329.9L56.8 328.3L57.7 326.4L57.2 324.7L57.7 323.4L57.0 322.4L58.1 321.2L57.0 317.6L57.2 314.1L56.1 311.3L56.9 310.7L54.2 308.5L54.8 307.4L57.6 306.4L58.2 301.6L59.6 298.0L58.9 296.8L60.0 295.7L60.5 293.2L63.3 289.3L63.5 286.5L67.6 285.4L66.8 283.1L67.1 279.5L66.2 278.9L66.1 274.7L67.1 273.6L66.4 272.2L66.7 269.8L68.4 266.2L67.5 263.2L65.6 262.7L64.4 263.9L62.6 261.0L62.6 258.0L63.8 257.0L64.5 254.3L61.8 251.2L61.7 245.4L60.2 243.6L60.2 241.9L58.8 240.7L58.5 237.6L57.6 235.6L59.5 235.4L60.2 233.1L56.2 230.7L53.9 224.1Z"/><path class="rg rg-centro" d="M140.6 231.8L140.7 212.4L147.0 192.1L151.7 190.3L155.4 185.7L155.1 179.3L167.6 175.8L171.3 176.9L171.6 178.5L175.6 180.9L181.8 181.0L181.9 182.4L183.0 182.7L183.2 183.7L202.8 183.8L203.6 184.4L206.4 192.4L205.7 199.3L210.6 205.5L205.8 225.5L203.8 228.0L204.7 233.5L204.1 237.5L206.6 239.9L207.7 243.2L209.5 244.9L210.4 247.7L209.9 249.4L211.0 249.8L212.7 252.9L212.2 257.1L209.4 259.7L192.7 288.6L184.0 288.5L183.4 289.3L183.2 302.7L152.7 302.7L152.6 279.0L151.8 261.8L153.6 259.7L153.9 255.9L156.3 248.5L155.7 241.4L150.8 241.8L149.8 237.2L148.6 235.8L142.7 231.9L140.6 231.8Z"/><path class="rg rg-bsas" d="M183.1 432.5L183.4 289.3L184.0 288.5L213.2 288.5L226.6 272.5L227.5 270.0L231.8 270.3L233.7 271.7L235.3 271.3L237.8 265.0L238.9 264.1L238.6 263.0L250.3 272.4L252.5 272.0L254.8 273.9L257.0 273.5L257.6 275.3L261.2 276.0L268.3 281.0L271.7 280.0L272.6 280.6L272.9 284.2L271.5 286.1L269.6 286.4L271.6 288.2L270.6 289.8L271.2 291.7L276.3 296.6L282.0 298.8L288.3 302.9L293.2 308.3L295.4 312.7L291.3 319.2L290.6 322.3L291.1 325.1L293.2 329.3L295.7 331.8L298.8 333.4L298.7 334.1L301.8 333.2L301.9 332.3L303.1 334.4L303.6 345.7L296.6 357.5L288.9 367.1L287.6 373.6L273.8 382.1L260.7 386.7L247.5 390.0L228.3 393.1L216.6 393.9L207.5 392.2L205.2 389.3L201.6 388.8L201.0 389.4L201.3 391.3L202.0 391.3L202.1 392.6L203.1 392.6L201.6 396.0L201.9 398.1L203.4 399.5L202.2 399.5L205.0 400.1L207.6 402.0L207.0 403.0L204.6 400.7L202.9 400.7L205.2 403.4L207.0 403.9L205.9 412.3L205.1 413.2L202.5 412.2L202.9 413.1L201.4 417.6L201.5 420.8L199.2 423.4L200.6 426.9L203.3 429.0L203.2 430.8L201.8 430.1L202.1 431.6L204.7 430.7L201.9 436.3L194.5 440.2L193.6 440.1L192.6 437.8L188.0 433.4L183.1 432.5ZM206.2 395.7L209.7 396.7L210.5 398.8L207.5 397.8L206.2 395.7ZM205.7 394.1L207.3 393.8L208.6 394.7L207.8 395.1L205.7 394.1ZM205.6 420.5L205.9 419.4L207.7 420.4L207.6 424.2L205.6 420.5ZM203.7 428.0L204.9 424.9L206.3 425.0L207.5 426.8L206.0 429.2L205.1 429.1L205.0 428.0L203.7 428.0Z"/><path class="rg rg-patagonia" d="M0.5 642.4L2.4 638.5L7.2 636.7L9.7 633.8L9.7 632.0L8.6 630.1L9.0 627.3L7.5 626.6L7.7 625.5L10.6 621.0L14.7 619.7L17.6 617.1L18.3 614.9L17.7 610.0L18.3 608.7L22.0 606.3L23.3 606.3L22.5 600.1L18.9 596.5L22.5 589.4L22.9 587.1L22.2 585.9L25.6 585.0L28.0 582.2L28.1 580.2L30.8 580.7L30.9 578.9L28.6 577.1L30.2 575.7L29.2 574.5L29.6 571.5L31.7 570.9L34.3 568.6L34.4 565.2L33.1 561.9L32.9 558.5L30.2 556.4L32.8 555.5L35.6 552.3L34.7 550.3L33.0 549.5L33.2 548.1L32.2 546.7L33.3 543.7L32.9 543.2L37.8 541.5L37.5 539.5L39.6 538.6L40.9 536.3L37.9 533.0L36.1 529.7L27.4 528.0L27.1 525.2L27.8 524.6L35.3 525.2L37.7 524.3L41.3 525.5L42.3 524.4L42.8 521.2L44.4 519.9L42.9 517.2L31.2 516.0L32.2 514.6L31.7 513.6L32.2 512.1L31.2 509.9L33.0 508.9L34.8 505.8L33.0 503.5L33.1 502.2L31.9 501.9L33.9 500.2L33.8 498.4L31.0 496.9L31.0 495.2L29.5 494.8L30.5 492.0L33.2 491.4L33.3 489.0L27.7 487.1L26.4 485.6L26.0 475.4L26.5 474.0L28.0 472.9L27.3 471.8L27.6 470.3L26.3 468.5L28.0 465.2L29.1 464.8L30.1 465.9L33.4 463.8L32.4 458.9L30.0 454.0L31.3 452.1L30.4 447.5L31.4 437.8L29.5 432.8L31.3 430.4L31.2 428.9L32.3 425.8L33.6 426.0L34.5 423.8L31.8 421.2L32.0 418.5L34.4 418.6L34.4 416.6L35.6 414.4L34.3 412.6L33.8 407.3L34.3 406.6L35.5 407.7L37.6 407.3L36.9 405.8L39.2 400.9L38.9 393.6L39.4 391.6L42.4 389.4L47.6 387.9L48.9 386.6L49.5 384.2L49.3 382.9L47.1 380.6L46.3 376.2L46.5 372.5L43.2 363.2L44.3 361.4L44.5 358.8L42.9 354.8L44.1 351.2L45.0 350.5L42.9 347.5L44.2 347.0L43.1 344.7L44.0 341.1L45.6 341.0L45.8 336.4L47.8 336.1L48.6 334.5L50.1 335.2L51.7 334.8L51.8 331.4L54.1 328.6L56.1 329.1L56.8 328.3L58.1 329.9L57.7 332.0L58.2 333.7L59.9 333.9L61.6 338.6L63.3 339.3L66.2 343.5L68.3 345.0L67.9 348.1L69.9 350.7L73.0 352.1L77.1 351.6L79.7 352.3L81.4 353.5L82.7 356.4L86.8 356.6L88.3 357.8L91.3 358.3L92.7 360.4L95.9 360.8L95.8 331.7L95.2 328.3L95.6 325.5L152.5 325.4L152.7 302.7L183.2 302.7L183.1 432.5L188.2 433.6L192.6 437.8L193.6 440.1L188.3 442.7L176.1 442.8L171.0 440.1L171.0 439.2L169.0 439.4L160.6 435.7L155.8 435.2L158.8 434.6L157.9 432.9L154.5 432.9L155.6 433.0L155.8 433.9L154.0 433.9L151.8 435.6L151.1 438.5L151.6 443.3L153.1 449.4L154.4 451.1L153.5 454.3L154.2 457.2L152.9 460.8L154.1 464.0L156.8 466.3L163.5 467.7L163.8 468.2L161.3 471.5L164.2 472.1L170.3 471.7L171.2 470.4L170.9 468.1L166.0 467.3L176.3 463.7L179.3 468.7L179.7 475.4L178.9 479.0L176.9 480.7L170.2 482.0L167.6 479.6L168.5 476.4L164.3 473.5L160.7 473.8L157.7 476.1L155.2 476.8L153.9 478.9L154.3 479.8L160.6 483.0L164.4 484.1L166.5 483.5L166.7 484.2L164.1 486.2L158.4 488.0L155.2 490.1L153.6 491.5L153.5 493.7L148.3 499.8L149.3 506.6L150.1 506.9L149.9 508.0L150.9 508.2L149.9 509.3L150.4 510.6L148.7 512.0L150.3 515.8L148.3 517.9L149.2 519.2L147.5 519.2L147.6 520.8L145.9 520.5L142.7 522.6L141.2 525.9L141.4 527.2L144.9 528.6L143.4 529.5L143.4 530.8L141.8 531.6L140.7 530.7L139.5 531.1L139.1 530.3L137.4 531.3L136.0 530.3L132.7 530.0L131.2 531.5L127.4 532.2L126.9 533.2L128.1 533.6L127.8 534.0L125.7 533.4L126.9 535.1L119.6 536.0L112.4 544.1L111.8 548.1L110.2 549.0L108.0 552.8L107.2 556.7L108.6 562.1L110.8 565.8L116.0 569.0L122.2 575.8L132.7 577.7L136.6 577.2L140.8 580.3L141.4 583.5L141.0 587.3L139.0 592.6L135.7 592.5L131.7 595.1L135.9 593.2L138.0 593.2L138.9 595.7L140.5 596.4L140.0 597.0L140.5 597.3L137.6 597.1L136.9 599.5L138.0 600.2L137.8 601.0L134.3 601.3L130.6 604.5L130.2 606.5L128.2 606.4L127.3 607.9L124.6 608.3L121.8 610.1L120.7 611.9L116.3 613.8L114.8 617.1L108.4 621.6L107.0 624.2L107.4 625.3L105.2 627.5L105.6 628.4L103.4 629.9L105.3 630.1L106.5 627.3L107.4 627.2L105.8 633.4L105.2 639.0L104.1 641.8L102.3 643.9L97.4 646.5L94.3 646.6L88.7 638.4L87.3 637.8L88.5 638.7L90.1 642.3L82.2 644.1L90.0 643.3L91.6 645.8L94.1 647.3L84.7 651.5L81.1 656.7L79.8 660.8L80.0 664.5L75.2 668.5L79.5 666.2L83.2 679.5L80.3 680.5L75.7 679.4L71.7 680.8L76.2 680.1L79.7 681.2L78.6 682.3L83.0 680.8L88.1 689.6L93.9 697.2L92.6 698.4L92.3 696.3L78.7 692.6L73.8 692.5L65.4 689.6L29.3 688.8L29.6 687.1L29.0 685.9L26.1 683.5L23.3 682.4L22.8 680.3L20.6 679.3L22.4 677.5L22.9 673.8L24.0 672.3L21.5 669.6L23.9 665.8L24.0 663.0L22.5 660.9L23.2 658.7L19.6 657.6L16.8 659.1L15.1 658.0L9.8 661.2L7.6 661.0L7.3 658.5L6.1 656.6L5.7 651.5L4.5 649.5L1.2 647.2L2.2 644.2L0.5 642.4ZM130.2 595.6L131.2 595.3L129.4 595.4L130.2 595.6ZM158.5 753.9L159.9 752.5L162.8 752.8L161.9 751.4L162.4 751.3L163.2 752.0L164.8 751.9L165.2 752.8L165.6 751.0L168.8 752.0L169.3 751.3L171.0 752.0L175.5 751.6L172.7 753.5L172.5 752.2L167.8 754.0L167.6 752.7L166.6 752.7L164.2 754.2L163.0 753.8L160.9 755.5L159.8 755.5L160.1 754.7L158.5 753.9ZM88.9 752.8L89.2 704.0L94.8 710.2L96.4 714.5L95.4 712.6L94.1 712.6L91.1 715.0L90.5 717.6L92.3 719.0L98.4 720.0L100.7 725.9L105.7 729.8L105.7 730.5L108.3 731.2L108.1 732.9L115.8 737.8L122.5 740.7L127.6 745.6L139.1 749.7L151.7 749.7L149.8 753.7L147.8 756.1L145.9 755.1L145.2 756.2L142.2 757.1L141.3 755.7L136.9 755.5L137.2 756.4L136.4 757.1L130.6 757.6L128.2 758.9L117.8 755.6L101.6 754.6L95.0 753.0L94.5 754.1L91.1 754.4L88.9 752.8Z"/><path class="rg rg-patagonia" d="M225.1 688.1L223.2 685.9L226.2 684.4L226.9 685.2L225.3 686.4L226.7 686.1L228.5 684.2L227.6 687.2L228.3 687.2L228.0 688.0L225.1 688.1ZM246.5 687.7L244.0 689.3L242.9 688.1L242.2 689.4L239.2 689.1L238.8 691.6L235.8 693.2L234.0 692.0L235.0 693.7L233.2 694.8L231.6 693.9L232.4 693.9L231.0 692.5L231.5 691.9L229.2 691.8L230.9 693.4L229.6 693.4L225.3 690.5L225.6 689.7L228.5 690.9L228.2 690.1L230.6 689.7L228.7 688.4L234.3 689.5L236.7 687.6L234.6 688.1L233.0 687.8L235.3 687.5L235.9 684.5L237.2 684.2L236.6 684.8L237.3 684.7L237.1 685.8L237.8 686.2L238.5 685.5L238.5 683.8L239.8 684.5L240.6 684.0L240.6 682.8L237.8 682.8L237.3 683.7L234.0 684.7L232.6 683.3L232.7 681.9L235.6 682.7L239.9 681.6L242.5 682.5L235.1 678.7L234.8 677.7L236.9 677.7L232.9 676.2L232.3 674.7L241.1 677.8L244.1 677.3L242.4 676.9L243.5 675.2L244.0 676.1L245.6 675.2L248.1 676.3L246.9 676.4L247.4 676.9L253.0 675.6L251.3 676.7L253.0 677.1L254.7 676.6L253.8 675.8L254.5 674.4L258.0 676.1L255.1 678.0L255.5 678.7L254.7 680.3L251.4 681.6L251.9 681.5L246.5 687.7ZM238.7 675.5L239.3 674.6L241.9 674.9L239.0 673.5L238.7 672.7L240.2 673.6L242.5 673.5L243.0 674.6L241.7 675.9L238.7 675.5ZM249.4 696.6L248.5 697.6L250.3 697.8L249.3 698.7L247.1 697.6L248.3 696.5L249.4 696.6ZM249.0 695.1L248.1 695.5L248.4 693.9L247.6 692.4L249.6 693.5L249.0 695.1ZM272.4 689.7L271.4 690.3L272.0 690.2L272.1 691.8L269.9 690.0L271.1 689.3L272.4 689.7ZM284.5 682.5L279.9 683.8L275.0 683.9L277.1 684.7L273.3 685.5L276.4 685.2L272.2 687.0L266.1 687.0L262.9 684.8L262.3 686.1L265.1 687.5L265.2 688.4L268.4 688.7L268.9 689.5L267.7 690.3L268.2 691.9L265.6 690.1L263.1 691.8L261.9 690.1L259.3 689.1L257.0 689.2L256.5 689.9L258.2 690.0L258.6 690.9L259.8 690.9L259.2 691.5L260.4 691.7L259.0 692.7L261.1 692.6L260.0 693.4L260.9 694.3L257.8 694.2L255.2 692.1L254.5 693.0L253.6 692.7L254.1 694.4L255.5 695.0L255.1 696.3L255.7 697.2L251.4 694.7L251.8 694.0L250.6 693.9L248.9 691.9L250.3 692.1L251.6 690.7L250.5 689.6L251.8 689.8L251.2 689.1L252.4 688.6L250.9 687.7L253.0 688.0L252.4 686.9L253.3 686.6L253.0 685.9L255.0 685.7L255.5 684.4L256.7 684.5L256.3 683.7L258.1 682.8L260.8 682.3L261.0 685.3L262.0 685.0L261.3 682.5L261.9 681.4L258.8 679.8L259.8 678.1L261.3 680.0L261.6 679.4L261.1 678.3L262.0 678.3L259.5 677.1L260.0 676.1L264.2 674.9L262.6 672.4L268.5 674.5L269.4 673.7L272.4 674.1L273.6 675.1L273.7 676.4L272.0 677.0L270.7 675.7L269.9 676.6L270.5 676.6L270.4 677.9L272.1 677.6L272.2 679.2L274.3 679.4L275.6 681.6L275.5 680.2L276.6 680.6L275.4 679.5L275.8 678.7L274.8 678.7L274.2 677.7L273.3 678.2L274.5 676.3L281.4 675.3L283.9 678.0L283.3 678.6L283.7 679.1L279.1 678.2L279.2 678.9L277.1 679.1L278.7 680.1L283.1 680.5L283.9 681.3L281.5 682.2L284.5 682.5ZM249.5 674.4L251.1 675.4L248.8 676.0L248.3 675.8L248.7 675.2L246.9 674.7L249.5 674.4ZM247.3 672.5L251.2 672.5L252.0 673.3L252.8 672.7L253.8 674.1L251.9 674.4L247.3 672.5Z"/></g>
+        <g id="rlabels" aria-hidden="true"></g>
+        <g id="pins"></g>
+      </svg>
+      <div class="legend" aria-hidden="true">
+        <span><span class="dot d-us"></span>Unique Stays</span>
+        <span><span class="dot d-lal"></span>Like a Local</span>
+        <span><span class="dot d-itw"></span>Into the Wild</span>
+        <span><span class="dot d-itx"></span>Into the Wild Expeditions</span>
+        <span><span class="dot d-pa"></span>Pasiones Argentinas</span>
+        <span><span class="dot d-ce"></span>Cultural Experiences</span>
+        <span><span class="dot d-food"></span>Food Tours</span>
+      </div>
+    </div>
+    <aside id="panel" aria-live="polite"></aside>
+  </main>
+</div>
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="vbar">
+    <b id="vTitle"></b>
+    <span id="vCount"></span>
+    <button class="vbtn" type="button" id="vPrev" aria-label="Previous page">‹ Page</button>
+    <button class="vbtn" type="button" id="vNext" aria-label="Next page">Page ›</button>
+    <button class="vbtn" type="button" id="vZoom">Zoom</button>
+    <button class="vbtn" type="button" id="vClose" aria-label="Close flyer">✕ Close</button>
+  </div>
+  <div class="vstage" id="vStage"><img id="vImg" alt=""></div>
+</div>
+
+<script>
+const PINS = {"iruya": [150.4, 24.8], "salta": [146.9, 70.3], "calchaqui": [131.8, 100.1], "buenosaires": [272.9, 293.5], "iguazu": [341.2, 88.7], "cordoba": [161.4, 220.7], "valdes": [173.9, 471.0], "mendoza": [85.4, 254.6], "bariloche": [41.1, 442.1], "calafate": [23.8, 651.7], "ushuaia": [95.0, 753.2]};
+const RLABELS = {"norte": [161.4, 118.3], "litoral": [256.4, 147.9], "cuyo": [98.6, 302.6], "centro": [172.1, 270.8], "bsas": [233.1, 341.3], "patagonia": [84.3, 525.6]};
+const RNAMES = {norte:'NORTE',litoral:'LITORAL',cuyo:'CUYO',centro:'CENTRO',bsas:'BUENOS AIRES',patagonia:'PATAGONIA'};
+const LINES = {us:'Unique Stays', lal:'Like a Local', itw:'Into the Wild', itx:'Into the Wild Expeditions', pa:'Pasiones Argentinas', ce:'Cultural Experiences', food:'Food Tours'};
+const PAGES = {"pueblo-viejo": ["pv-Main", "pv-Back"], "macal": ["mc-Main", "mc-Back"], "music-safari": ["lal-Main"], "wine-history": ["lal-Wine"], "culture-mendoza": ["lal-Mendoza"], "bike-wine": ["itw-Main"], "kayak-wine": ["itw-Kayak"], "wine-scenic": ["itw-WineScenic"], "fishing": ["itw-FlyFishing"], "rafting": ["itw-Rafting"], "horseback": ["itw-Horseback"], "tristeza": ["itw-Tristeza"], "castillo": ["itw-Castillo"], "sailing": ["itw-Sailing"], "spa": ["itw-Spa"], "trekking": ["itw-Trekking"], "almanza": ["itw-Almanza"], "akawaia": ["itw-Akawaia"], "madrugada": ["us7-Main"], "potreros": ["us7-Potreros"], "matilde": ["us7-Matilde"], "chulengos": ["us7-Chulengos"], "elvira": ["us7-Elvira"], "explora": ["us7-Explora"], "pristine": ["us7-Pristine"], "puesto-indio": ["us7-PuestoIndio"], "secreto-tango": ["ttd-Main"], "cradle-stars": ["ttd-Stars"], "great-waters": ["ttd-Iguazu"], "footsteps": ["ttd-Footsteps", "ttd-FootstepsDays"], "campesino": ["ttd-Campesino", "ttd-CampesinoBack"], "san-telmo": ["food-Main"], "cooking-class": ["food-Cooking"], "greet-eat": ["food-GreetEat"], "fires-flavors": ["food-FiresFlavors"], "rancho-aparte": ["food-RanchoAparte"], "bar-sur": ["ttd-BarSur"], "el-pedral": ["us7-Pedral"], "packrafting": ["itw-Packrafting"], "salta-street-food": ["food-SaltaStreetFood"]};
+const DEST = {
+  iruya:{name:'Iruya', region:'Norte · Salta', side:'l'},
+  salta:{name:'Salta city', region:'Norte · Salta', side:'r'},
+  calchaqui:{name:'Calchaquí Valleys', region:'Norte · Salta · Cachi to Cafayate', side:'l'},
+  iguazu:{name:'Iguazú', region:'Litoral · Misiones', side:'r'},
+  cordoba:{name:'Córdoba', region:'Centro · Sierras de Córdoba', side:'r'},
+  buenosaires:{name:'Buenos Aires', region:'Buenos Aires · City and pampas', side:'r'},
+  valdes:{name:'Península Valdés', region:'Patagonia · Atlantic coast · Valdés & Puerto Madryn', side:'r'},
+  mendoza:{name:'Mendoza', region:'Cuyo', side:'l'},
+  bariloche:{name:'Bariloche', region:'Patagonia · Lake District', side:'l'},
+  calafate:{name:'El Calafate', region:'Patagonia · Santa Cruz', side:'l'},
+  ushuaia:{name:'Ushuaia', region:'Tierra del Fuego', side:'r'}
+};
+const EXP = [
+ {id:'pueblo-viejo',line:'us',dest:'iruya',flyer:'pv',title:'Pueblo Viejo Glamping',tag:'Sleep above the clouds at 3,360 m, inside an ancestral Andean community.',
+  facts:[['Stay','1 or 2 nights'],['Altitude','3,360 m'],['Location','8 km from Iruya']],
+  points:['Glamping domes with open Andean views','Living culture: weavers, songs and tortillas over embers','Red-stone canyons, the Domo Waterfall and village treks']},
+ {id:'macal',line:'us',dest:'calchaqui',flyer:'mc',title:'Macal Cachi',tag:'A boutique retreat of 22 suites in the Calchaquí Valleys.',
+  facts:[['Suites','22'],['From Salta','163 km'],['From Cachi','6.8 km']],
+  points:['Biophilic suites with decks, galleries and solariums','Natural spa, sauna and a hyperbaric chamber','Three journeys: Exploration, Disconnection, High performance']},
+ {id:'music-safari',line:'lal',dest:'buenosaires',flyer:'lal',title:'Music Safari',tag:'The city’s live music scene, with a local who lives it.',
+  facts:[['Duration','3 hours'],['Includes','Two venues'],['Host','Maria Eugenia']],
+  points:['Rock, indie, jazz and beyond, tailored to taste','From electrifying live shows to intimate acoustic sets','A curated lineup of the city’s most dynamic venues']},
+ {id:'wine-history',line:'lal',dest:'buenosaires',flyer:'lal',title:'Wine & History',tag:'Malbec, cobblestones and stories with a sommelier.',
+  facts:[['Duration','3 hours'],['Includes','Tastings at two venues'],['Host','Cinthia']],
+  points:['The secrets of Argentine winemaking','From bold Malbec to delicate Torrontés','Cobblestone streets and hidden gems by public transport']},
+ {id:'culture-mendoza',line:'lal',dest:'mendoza',flyer:'lal',title:'Culture & Life in Mendoza',tag:'Traditions, flavours and neighbourhoods with a local sommelier.',
+  facts:[['Duration','4 hours'],['Hosts','Iván or Julián'],['Language','Spanish or English']],
+  points:['Neighbourhoods, traditions and flavours','Stories told through art, music and wine culture','Hosts with Michelin-restaurant and winemaking backgrounds']},
+ {id:'bike-wine',line:'itw',dest:'bariloche',flyer:'itw',title:'Bike & Wine by the Lake',tag:'Forest trails, Moreno Lake and a gourmet picnic by Nahuel Huapi.',
+  facts:[['Season','Sep to Apr'],['Biking','10–15 km'],['Level','Easy+ / Intermediate']],
+  points:['Single-track trails beside streams','Moreno Lake and Colonia Suiza','Gourmet picnic with premium Malbec']},
+ {id:'kayak-wine',line:'itw',dest:'bariloche',flyer:'itw',title:'Kayak & Wine by the Lake',tag:'Paddle Nahuel Huapi, then lunch at a nomad restaurant on the beach.',
+  facts:[['Season','Sep to Apr'],['Paddling','6–8 km'],['Level','Easy+ / Intermediate']],
+  points:['Bustillo Avenue and López Bay','Into Moreno Lake past De los Conejos Island','Gourmet picnic with premium Malbec']},
+ {id:'wine-scenic',line:'itw',dest:'bariloche',flyer:'itw',title:'Wine by the Lake · Scenic',tag:'Bariloche’s best views at an easy pace, with a gourmet lunch.',
+  facts:[['Season','Sep to Apr'],['Touring','2.5–3 hours'],['Level','Easy']],
+  points:['Chairlift to Cerro Campanario’s 360° view','Native forest walks','Lunch on a secluded beach']},
+ {id:'fishing',line:'itw',dest:'bariloche',flyer:'itw',title:'Nahuel Huapi Lake Fishing',tag:'A full day on a private boat in search of rainbow and brown trout.',
+  facts:[['Season','Nov to Apr'],['Timing','8:00–17:00'],['Level','Easy+']],
+  points:['Private boat and fishing guide','Secluded bays and islands','Picnic at anchor with Argentine wines']},
+ {id:'rafting',line:'itw',dest:'bariloche',flyer:'itw',title:'Rafting & Glamping',tag:'White water on the Manso River, then a riverside feast.',
+  facts:[['Season','Nov to Mar'],['Rapids','Class II/III'],['Level','Intermediate']],
+  points:['Scenic drive along Route 40','Rapids and calm flats on the Manso River','Three-course lunch at Río Manso Camp']},
+ {id:'horseback',line:'itw',dest:'bariloche',flyer:'itw',title:'Río Manso Horseback Riding',tag:'Two hours in the saddle through a remote pioneer valley.',
+  facts:[['Season','Nov to Mar'],['Riding','2 hours'],['Level','Easy+']],
+  points:['The John family’s pioneer farm','Meadows and Andean viewpoints','Lunch at Río Manso Camp']},
+ {id:'tristeza',line:'itw',dest:'bariloche',flyer:'itw',title:'Brazo Tristeza Exploration',tag:'Nahuel Huapi’s most secret corner, by boat and on foot.',
+  facts:[['Duration','5–6 hours'],['Walking','1.5 hours'],['Group','6–20 passengers']],
+  points:['Aboard the Kaiken Patagonia','Forest trail to Frey Waterfall','Lunch on the water']},
+ {id:'castillo',line:'itw',dest:'calafate',flyer:'itw',title:'Cerro Castillo Full Day',tag:'Lake, 4x4 and trekking into a private wilderness reserve.',
+  facts:[['Duration','8 hours'],['Level','Moderate'],['Note','Weather dependent']],
+  points:['Across Lago Argentino to a historic estancia','Trail to the Juliet Waterfall','Fireside lunch and the Condor Lookout']},
+ {id:'sailing',line:'itw',dest:'mendoza',flyer:'itw',title:'Sailing on Potrerillos Lake',tag:'An Andean sunset aboard an eco-friendly sailboat.',
+  facts:[['Duration','4–5 hours'],['Level','Easy'],['Distance','60 km from Mendoza']],
+  points:['No motors, only wind and silence','Sailing basics and native birdlife','Regional platter and wine at sunset']},
+ {id:'spa',line:'itw',dest:'mendoza',flyer:'itw',title:'Vineyard Spa & Lunch',tag:'Massage, wine bath and a three-course lunch among the vines.',
+  facts:[['Duration','5 hours'],['Level','Low'],['Highlight','Signature wine bath']],
+  points:['A spa set among the vineyards','One-hour massage and wine bath','Three-course lunch with regional wines']},
+ {id:'trekking',line:'itw',dest:'mendoza',flyer:'itw',title:'Trekking Estancia San Ignacio',tag:'Condors, springs and gaucho hosts in the Andes foothills.',
+  facts:[['Duration','7–8 hours'],['Hiking','3 hours'],['Level','Easy']],
+  points:['Welcome at an Andean estancia','Natural springs and condors overhead','Regional lunch with the gaucho hosts']},
+ {id:'packrafting',line:'itw',dest:'ushuaia',title:'Río Olivia Packrafting',tag:'Walk in with your boat on your back, then paddle a meandering river among peat bogs and peaks.',
+  facts:[['Duration','5 hours'],['Level','Moderate'],['Season','Year-round']],
+  points:['40-minute trek to Laguna Mariposa with a 6 kg packraft','Practice on the lagoon, then an hour downriver','Gourmet break on a river beach; ducks and beavers']},
+ {id:'almanza',line:'itw',dest:'ushuaia',flyer:'itw',title:'Almanza, Sunset & Penguins',tag:'Penguins at the end of the world and a King Crab Route feast.',
+  facts:[['Season','Mid-Oct to Apr'],['Departures','Tue, Thu, Sat'],['Level','Low']],
+  points:['Puerto Almanza, the southernmost fishing village','Magellanic and Gentoo penguins on Martillo Island','Seafood tapas and the Duende Waterfall']},
+ {id:'akawaia',line:'itw',dest:'ushuaia',flyer:'itw',title:'Lunch or Dinner aboard the Akawaia',tag:'The Beagle Channel, served gourmet by Los Cauquenes.',
+  facts:[['Duration','2.5 hours'],['Language','Spanish only'],['Minimum','4 passengers']],
+  points:['East along the Beagle Channel','A Fuegian menu by Los Cauquenes','Back as the city lights appear']},
+ {id:'madrugada',line:'us',dest:'buenosaires',flyer:'us7',title:'Estancia La Madrugada',tag:'A historic estancia in gaucho country, with only three suites.',
+  facts:[['Access','1.5 h from Buenos Aires'],['Suites','3, king-size'],['Since','1850']],
+  points:['San Antonio de Areco, cradle of gaucho tradition','Three suites, three stories','Farm to table, all inclusive']},
+ {id:'potreros',line:'us',dest:'cordoba',flyer:'us7',title:'Estancia Los Potreros',tag:'Ride with the gauchos on a family-run working cattle ranch.',
+  facts:[['Horses','130+'],['Access','Under 1 h from Córdoba airport'],['Minimum','3 nights']],
+  points:['Real ranch life in the Sierras Chicas','A family welcoming guests since the 1940s','Inside a provincial nature reserve']},
+ {id:'matilde',line:'us',dest:'cordoba',flyer:'us7',title:'Posada Rural La Matilde',tag:'Biodynamic wines beneath the Champaquí, in the Traslasierra Valley.',
+  facts:[['Rooms','10'],['Season','Year-round'],['Estate','60 hectares']],
+  points:['Its own certified biodynamic wines','Adobe architecture, solar heating, rainwater harvesting','Vineyards, lagoons and olive groves on foot or horseback']},
+ {id:'puesto-indio',line:'us',dest:'mendoza',flyer:'us7',title:'Puesto del Indio Hotel & Lodge',tag:'A mountain retreat at 1,700 m, with the Andes and the city lights in view.',
+  facts:[['Altitude','1,700 m'],['Access','15 min from Mendoza city'],['Spa','Heated indoor pool']],
+  points:['Terraces facing the Andes and the city lights','ISIDRIS restaurant and Jarilla Spa','Treks, UTV routes and horseback rides on the estancia']},
+ {id:'chulengos',line:'us',dest:'mendoza',flyer:'us7',title:'Estancia Los Chulengos',tag:'The Andes on horseback, from a family-run mountain ranch in Tupungato.',
+  facts:[['Suites','4'],['Season','Sep to May'],['Minimum','2 guests, 2 nights']],
+  points:['Valleys no road reaches, with condors overhead','The Palma family’s fire-cooked kitchen','A century-old stone refuge']},
+ {id:'elvira',line:'us',dest:'valdes',flyer:'us7',title:'La Elvira Natural Lodge',tag:'Front row to Patagonia’s wildlife, inside a UNESCO site.',
+  facts:[['Rooms','8'],['Season','Year-round'],['Access','180 km from Puerto Madryn']],
+  points:['5 km from Caleta Valdés: whales, orcas, penguins','A Casa Grande made for sharing stories','Renewable energy and responsible waste management']},
+ {id:'el-pedral',line:'us',dest:'valdes',title:'Estancia El Pedral',tag:'A historic 8-room estancia house with penguins, whales and elephant seals on its coast.',
+  facts:[['Rooms','8'],['Season','15 Sep – 25 Apr'],['Board','Full board + activities']],
+  points:['Penguin colony, whales from the coast, elephant seals','A working sheep estancia run by the Stocker family','Also: Full House hire and day trips from Puerto Madryn']},
+ {id:'explora',line:'us',dest:'calafate',flyer:'us7',title:'Explora El Calafate',tag:'All-inclusive at the edge of the ice field, on a historic estancia.',
+  facts:[['Rooms','17 + 3 suites'],['Season','Year-round'],['Minimum','3 nights']],
+  points:['Architecture by José Cruz Ovalle','30+ guided explorations','Combines with Explora El Chaltén and Torres del Paine']},
+ {id:'pristine',line:'us',dest:'calafate',flyer:'us7',title:'Pristine El Calafate',tag:'Six suites facing the Perito Moreno, on Estancia Dos Lagos.',
+  facts:[['Suites','6, 39 m²'],['Season','Oct to Apr'],['Children','From 6']],
+  points:['Heated outdoor tubs with a glacier view','Luxury with a light footprint','Two programmes: Pristine Nature or Full Pristine']},
+ {id:'secreto-tango',line:'pa',dest:'buenosaires',flyer:'ttd',title:'Secreto Tango Experience',tag:'A private tango show for no more than 30 guests, behind a discreet door.',
+  facts:[['Duration','Approx. 60 min'],['Shows','16:30 and 18:30'],['Includes','Unlimited wine']],
+  points:['No stage: dancers perform just metres away','Classical and contemporary tango, played live','Unlimited white or red wine']},
+ {id:'bar-sur',line:'pa',dest:'buenosaires',title:'Bar Sur',tag:'Tango among the tables in a San Telmo bar open since 1967.',
+  facts:[['Since','1967'],['Shows','Mon to Sat'],['Options','Show · Dinner · VIP']],
+  points:['A Bar Notable in San Telmo’s historic quarter','Live musicians, singers and dancers, up close','Show only, dinner & show, VIP or private evening']},
+ {id:'cradle-stars',line:'pa',dest:'buenosaires',flyer:'ttd',title:'Cradle of the Stars',tag:'Maradona and Messi at a glance, at Argentinos Juniors in La Paternal.',
+  facts:[['Duration','Approx. 3 hours'],['Operates','Thu and Sat'],['Includes','Lunch']],
+  points:['Stadium and museum, guided by club members','Lunch at Chichilo, a historic football cantina','Diego Maradona Museum House']},
+ {id:'great-waters',line:'ce',dest:'iguazu',flyer:'ttd',title:'The Legendary Lands of the Great Waters',tag:'The falls through Guaraní eyes: geology, nature and a living culture.',
+  facts:[['Duration','Full day'],['Service','Semi-private'],['Guide','Naturalist, EN/ES']],
+  points:['Hito Tres Fronteras, where three nations meet','Iguazú National Park with a naturalist','A living dialogue with a Mbya Guaraní community']},
+ {id:'footsteps',line:'itx',dest:'calafate',flyer:'ttd',title:'Footsteps through Patagonia',tag:'A trekking journey to the Fitz Roy, with an ice trek, a refuge and a camp.',
+  facts:[['Level','Moderate to challenging'],['Treks','9.5–21 km a day'],['Route','El Chaltén · El Calafate']],
+  points:['Crampons on the Huemul glacier','Puesto Cagliero refuge and Poincenot camp','Laguna de los Tres, Laguna Torre, Perito Moreno']},
+ {id:'campesino',line:'ce',dest:'calchaqui',flyer:'ttd',title:'Red de Turismo Campesino',tag:'A night with the farming families of the Calchaquí Valleys, or a half-day visit.',
+  facts:[['Package','1 night, full board'],['Half days','Approx. 3 hours'],['Communities','Santa Rosa, Divisadero, Corralito']],
+  points:['Homestay at the family table, cooking regional dishes','Seasonal farm life: sowing, harvest, pottery, weaving','Walks to canyons, old vineyards and rock art']},
+ {id:'san-telmo',line:'food',dest:'buenosaires',title:'San Telmo Walking Food Tour',tag:'The old city, one bite at a time: market, historic bars and dulce de leche.',
+  facts:[['Duration','3–4 hours'],['Group','Max. 10 guests'],['Tastings','12+ dishes & drinks']],
+  points:['Empanadas, choripán and alfajores at the San Telmo Market','Historic bars and lesser-known corners','A dulce de leche ice cream finale']},
+ {id:'cooking-class',line:'food',dest:'buenosaires',title:'Traditional Argentine Cooking Class',tag:'Cook classic dishes from scratch, learn the mate ritual and share the table.',
+  facts:[['Duration','4 hours'],['Host','English-speaking'],['Format','Hands-on + meal']],
+  points:['Classic recipes made from scratch','Mate ritual with homemade alfajores','Dinner with Argentine wines to match']},
+ {id:'greet-eat',line:'food',dest:'buenosaires',dests:['bariloche','cordoba','calafate','mendoza','iguazu','ushuaia','salta'],title:'Greet & Eat',tag:'A private home-cooked dinner with local hosts, in 8 destinations.',
+  facts:[['Duration','3 hours'],['Meal','3 courses + drinks'],['Service','Private']],
+  points:['A homemade meal with the host’s family recipes','Couples, families or friends as hosts','Buenos Aires, Bariloche, Córdoba, El Calafate, Mendoza, Iguazú, Salta, Ushuaia']},
+ {id:'fires-flavors',line:'food',dest:'buenosaires',dests:['mendoza','cordoba','bariloche','calafate','ushuaia','salta'],title:'Fires & Flavors',tag:'An asado at a local’s home, around the fire.',
+  facts:[['Stay','3.5 hours'],['Meal','3-course lunch or dinner'],['Drinks','Soft and alcoholic']],
+  points:['Meat and vegetables on the parrilla or over embers','Grilling tips, paired with a selected wine','Hosts in 10 destinations across Argentina']},
+ {id:'salta-street-food',line:'food',dest:'salta',title:'Street Food Walking Tour in Salta',tag:'Salta told through its food: empanadas, the Central Market and humitas from a clay oven.',
+  facts:[['Duration','Half day'],['Operates','Tue to Sun'],['Service','Private, EN guide']],
+  points:['The real empanada salteña and its story','Market life around the Central Market, then the colonial centre','Humita and tamales at a clay-oven restaurant']},
+ {id:'rancho-aparte',line:'food',dest:'calafate',title:'Rancho Aparte',tag:'Closed-door dining at Gabo’s home: El Calafate through its people.',
+  facts:[['Meal','3 courses with wine'],['Diets','Vegetarian & vegan'],['Transfers','Included']],
+  points:['A home kitchen, conversation, mate and music','Regional menus with organic local produce','Argentine and Patagonian wine pairing']}
+];
+
+
+const state = {line:'all', dest:null, exp:null};
+const svgNS='http://www.w3.org/2000/svg';
+const $panel=document.getElementById('panel');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visible=()=>EXP.filter(e=>state.line==='all'||e.line===state.line);
+const inDest=(e,d)=>e.dest===d||(e.dests||[]).includes(d);
+const byDest=d=>visible().filter(e=>inDest(e,d));
+const curDest=e=>(state.dest&&inDest(e,state.dest))?state.dest:e.dest;
+
+function drawLabels(){
+  const g=document.getElementById('rlabels');
+  for(const [r,[x,y]] of Object.entries(RLABELS)){
+    const t=document.createElementNS(svgNS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','rlab');t.textContent=RNAMES[r];g.appendChild(t);
+  }
+}
+function drawPins(){
+  const g=document.getElementById('pins'); g.textContent='';
+  for(const [d,[x,y]] of Object.entries(PINS)){
+    const list=byDest(d); if(!list.length) continue;
+    const lines=[...new Set(list.map(e=>e.line))];
+    const p=document.createElementNS(svgNS,'g');
+    p.setAttribute('class','pin'+(state.dest===d?' on':''));
+    p.setAttribute('transform',`translate(${x} ${y})`);
+    p.setAttribute('tabindex','0'); p.setAttribute('role','button');
+    p.setAttribute('aria-label',`${DEST[d].name}: ${list.length} experience${list.length>1?'s':''}`);
+    const side=DEST[d].side==='l'?-1:1;
+    p.innerHTML=`<circle class="halo" r="21"/><circle class="core" r="16"/><text class="n">${list.length}</text>`+
+      `<text class="l" x="${side*26}" text-anchor="${side<0?'end':'start'}">${esc(DEST[d].name)}</text>`+
+      lines.map((l,i)=>`<circle r="5" cx="${side*(30+i*13)}" cy="18" fill="var(--${l})"/>`).join('');
+    if(side<0){p.querySelectorAll('circle[cy="18"]').forEach((c,i)=>c.setAttribute('cx',-(30+i*13)));}
+    const go=()=>{state.dest=d;state.exp=null;render();};
+    p.addEventListener('click',go);
+    p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+    g.appendChild(p);
+  }
+}
+function tagsFor(list){
+  return [...new Set(list.map(e=>e.line))].map(l=>`<span><span class="dot d-${l}"></span>${LINES[l]}</span>`).join('');
+}
+function viewOverview(){
+  const v=visible(); const dests=Object.keys(PINS).filter(d=>byDest(d).length);
+  const title=state.line==='all'?`${v.length} experiences, ${dests.length} destinations`:`${LINES[state.line]}: ${v.length} experience${v.length>1?'s':''}`;
+  return `<div class="eyebrow">Kallpa Experiences</div><h2>${title}</h2>
+  <p class="lead">From the Andes of Salta to the end of the world. Tap a destination on the map, or pick one below.</p>
+  <div class="list">${dests.map(d=>{const l=byDest(d);return `<button class="dest" type="button" data-dest="${d}"><span><b>${esc(DEST[d].name)}</b><span class="tags">${tagsFor(l)}</span></span><span class="cnt">${l.length}</span></button>`}).join('')}</div>`;
+}
+function viewDest(){
+  const d=state.dest, l=byDest(d);
+  return `<button class="back" type="button" data-act="home">← All destinations</button>
+  <div class="eyebrow">${esc(DEST[d].region)}</div><h2>${esc(DEST[d].name)}</h2>
+  <p class="lead">${l.length} experience${l.length>1?'s':''} ready to add to your programmes.</p>
+  <div class="list">${l.map(e=>`<button class="row" type="button" data-exp="${e.id}"><img src="img/${e.id}.jpg" alt=""><span><b>${esc(e.title)}</b><small>${esc(e.tag)}</small><span class="tags"><span><span class="dot d-${e.line}"></span>${LINES[e.line]}</span></span></span></button>`).join('')}</div>`;
+}
+function viewExp(){
+  const e=EXP.find(x=>x.id===state.exp), cd=curDest(e), l=byDest(cd), i=l.indexOf(e);
+  return `<button class="back" type="button" data-act="dest">← ${esc(DEST[cd].name)}</button>
+  <span class="linechip"><span class="dot d-${e.line}"></span>${LINES[e.line]}</span>
+  <h2>${esc(e.title)}</h2><p class="lead">${esc(e.tag)}</p>
+  <img class="hero" src="img/${e.id}.jpg" alt="${esc(e.title)}" data-open="1">
+  <dl class="facts">${e.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  <ul class="points">${e.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+  <div class="actions">
+    <button class="cta" type="button" data-open="1" style="border:0;cursor:pointer">Open the full flyer</button>
+    <button class="ghost" type="button" data-step="-1" ${i<=0?'disabled':''}>Previous</button>
+    <button class="ghost" type="button" data-step="1" ${i>=l.length-1?'disabled':''}>Next</button>
+  </div>`;
+}
+function render(){
+  if(state.exp && !visible().some(e=>e.id===state.exp)) state.exp=null;
+  if(state.dest && !byDest(state.dest).length) state.dest=null;
+  $panel.innerHTML = state.exp?viewExp():state.dest?viewDest():viewOverview();
+  drawPins();
+  try{localStorage.setItem('kxm-line',state.line);}catch(e){}
+}
+$panel.addEventListener('click',ev=>{
+  if(ev.target.closest('[data-open]')){openViewer(state.exp);return;}
+  const b=ev.target.closest('button'); if(!b) return;
+  if(b.dataset.dest){state.dest=b.dataset.dest;state.exp=null;}
+  else if(b.dataset.exp){state.exp=b.dataset.exp;}
+  else if(b.dataset.act==='home'){state.dest=null;state.exp=null;}
+  else if(b.dataset.act==='dest'){state.exp=null;}
+  else if(b.dataset.step){const e=EXP.find(x=>x.id===state.exp),l=byDest(curDest(e));const n=l[l.indexOf(e)+Number(b.dataset.step)];if(n)state.exp=n.id;}
+  else return;
+  render(); $panel.scrollTop=0;
+});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  state.line=c.dataset.line;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===c)));
+  render();
+}));
+document.getElementById('fsBtn').addEventListener('click',async()=>{
+  try{ if(document.fullscreenElement){await document.exitFullscreen();} else {await document.documentElement.requestFullscreen();} }catch(e){}
+});
+try{const s=localStorage.getItem('kxm-line'); if(s&&(s==='all'||LINES[s])){state.line=s;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.line===s)));}}catch(e){}
+const V={el:document.getElementById('viewer'),img:document.getElementById('vImg'),id:null,i:0,last:null};
+function showPage(){const e=EXP.find(x=>x.id===V.id),pg=PAGES[V.id];
+  V.img.src='flyers/'+pg[V.i]+'.jpg'; V.img.alt=e.title+', flyer page '+(V.i+1);
+  document.getElementById('vTitle').textContent=e.title;
+  document.getElementById('vCount').textContent=pg.length>1?`PAGE ${V.i+1} / ${pg.length}`:'';
+  document.getElementById('vPrev').hidden=document.getElementById('vNext').hidden=pg.length<2;
+  document.getElementById('vPrev').disabled=V.i===0; document.getElementById('vNext').disabled=V.i===pg.length-1;
+  document.getElementById('vStage').scrollTop=0;
+  const nx=pg[V.i+1]; if(nx){const im=new Image();im.src='flyers/'+nx+'.jpg';}}
+function openViewer(id){if(!PAGES[id])return;V.id=id;V.i=0;V.last=document.activeElement;V.el.classList.remove('zoom');V.el.hidden=false;showPage();document.getElementById('vClose').focus();}
+function closeViewer(){V.el.hidden=true;V.img.removeAttribute('src');if(V.last&&V.last.focus)V.last.focus();}
+function stepPage(d){const n=V.i+d;if(n>=0&&n<PAGES[V.id].length){V.i=n;showPage();}}
+document.getElementById('vClose').addEventListener('click',closeViewer);
+document.getElementById('vPrev').addEventListener('click',()=>stepPage(-1));
+document.getElementById('vNext').addEventListener('click',()=>stepPage(1));
+const toggleZoom=()=>{V.el.classList.toggle('zoom');document.getElementById('vZoom').textContent=V.el.classList.contains('zoom')?'Fit':'Zoom';};
+document.getElementById('vZoom').addEventListener('click',toggleZoom);
+V.img.addEventListener('click',toggleZoom);
+document.getElementById('vStage').addEventListener('click',e=>{if(e.target.id==='vStage')closeViewer();});
+V.el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeViewer();}else if(e.key==='ArrowRight'){stepPage(1);}else if(e.key==='ArrowLeft'){stepPage(-1);}
+  else if(e.key==='Tab'){const f=[...V.el.querySelectorAll('button:not([hidden]):not(:disabled)')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+drawLabels(); render();
+</script>
+
+</body>
+</html>
